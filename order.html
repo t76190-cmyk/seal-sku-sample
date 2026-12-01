@@ -121,7 +121,7 @@
     var pay = document.getElementById('pay').value;
     resultBox.style.display = 'none';
     confirmBox.style.display = 'block';
-    var matTalk = {default:'デフォルト素材で、コスパも良く人気です', outdoor:'屋外用にグレードアップですね。長持ちします', premium:'プレミアム仕上げですね。見栄えが一段上がります'}[document.querySelector('input[name=mat]:checked').value];
+    var matTalk = {default:'デフォルト素材で、コスパも良く人気です。正直にお伝えすると、この素材は屋外、とくに雨天には向きません。屋内で使う前提です', outdoor:'屋外用にグレードアップですね。雨にも強く長持ちします。その分、単価はデフォルトより上がります', premium:'プレミアム仕上げですね。見栄えが一段上がります。その分、単価は上がります'}[document.querySelector('input[name=mat]:checked').value];
     var janTalk = document.querySelector('input[name=jan]:checked').value === 'yes' ? 'バーコードは取得済みのもので進めます' : 'バーコードはまだ無いとのこと、取得の案内も一緒にお付けします';
     confirmBox.innerHTML = '<b>AIが確認します</b><br>' +
       'そうね、' + matTalk + '。<br>' +
