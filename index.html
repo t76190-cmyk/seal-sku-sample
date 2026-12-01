@@ -5,16 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>定型シール直送便 ― サンプル</title>
 <style>
-  :root{ --ink:#1c2733; --accent:#f39800; --teal:#008E87; --red:#e60012; --line:#d8dee4; --bg:#f6f7f5; --card:#ffffff; }
+  :root{ --ink:#1c2733; --accent:#f39800; --teal:#008E87; --red:#e60012; --darkred:#c5000f; --line:#d8dee4; --bg:#f6f7f5; --card:#ffffff; }
   *{ box-sizing:border-box; }
   body{ margin:0; font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); }
+  header.site{ background:var(--red); background-image:repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 26px, rgba(0,0,0,.05) 26px 52px); padding:16px 16px 12px; }
+  .brandrow{ max-width:640px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .logo{ border:3px solid #fff; color:#fff; width:64px; height:64px; flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .logo .kanji{ font-weight:900; font-size:34px; line-height:1; }
+  .logo .sub{ font-size:8px; letter-spacing:.12em; margin-top:3px; font-weight:700; }
+  .brandname{ color:#fff; }
+  .brandname .small{ font-size:12px; font-weight:700; letter-spacing:.2em; }
+  .brandname .big{ font-size:31px; font-weight:900; font-style:italic; line-height:1.15; white-space:nowrap; }
+  .notice{ background:var(--red); border-top:1px solid rgba(255,255,255,.35); color:#fff; text-align:center; font-size:13.5px; font-weight:700; line-height:1.7; padding:8px 12px 12px; }
+  nav.main{ background:var(--darkred); }
+  nav.main .row{ max-width:640px; margin:0 auto; display:flex; }
+  nav.main a{ flex:1; color:#fff; text-decoration:none; text-align:center; font-size:13.5px; font-weight:700; padding:11px 2px; border-right:1px solid rgba(255,255,255,.35); }
+  nav.main a:last-child{ border-right:none; }
   .wrap{ max-width:640px; margin:0 auto; padding:20px 16px 48px; }
-  .brand{ display:flex; align-items:center; gap:12px; }
-  .logo{ background:var(--red); color:#fff; font-weight:900; font-size:34px; width:60px; height:60px; display:flex; align-items:center; justify-content:center; border-radius:8px; }
-  .brand h1{ font-size:26px; margin:0; }
-  .brand p{ margin:2px 0 0; font-size:13px; color:#5a6672; }
-  .catch{ font-size:21px; font-weight:900; line-height:1.6; margin:22px 0 6px; }
+  .catch{ font-size:21px; font-weight:900; line-height:1.6; margin:6px 0 6px; text-align:center; }
   .lead{ font-size:14px; color:#5a6672; line-height:1.8; margin:0 0 18px; }
+  .info{ background:#eef3fb; border-radius:10px; color:#2b50a0; font-weight:700; text-align:center; font-size:14.5px; line-height:1.8; padding:12px; margin-bottom:18px; }
   a.phrase{ display:block; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--accent); border-radius:12px; padding:16px; margin-bottom:12px; text-decoration:none; color:var(--ink); }
   a.phrase b{ font-size:20px; display:block; margin-bottom:4px; }
   a.phrase span{ font-size:13px; color:#5a6672; line-height:1.7; }
@@ -27,23 +37,36 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand">
-    <div class="logo">定</div>
-    <div>
-      <h1>定型シール直送便</h1>
-      <p>シール版グーグル ― サンプルサイト</p>
+<header class="site">
+  <div class="brandrow">
+    <div class="logo"><div class="kanji">定</div><div class="sub">TEIKEI DIRECT</div></div>
+    <div class="brandname">
+      <div class="small">シール印刷通販サイト</div>
+      <div class="big">定型シール直送便</div>
     </div>
   </div>
+</header>
+<div class="notice">ご注文は「いつもの」「バーコード」「新しく作りたい」の<br>一言で、通常通り受付中です</div>
+<nav class="main">
+  <div class="row">
+    <a href="index.html">ホーム</a>
+    <a href="box.html">顧客ボックス</a>
+    <a href="order.html">新規注文</a>
+    <a href="#system">仕組み</a>
+    <a href="#rules">決まりごと</a>
+  </div>
+</nav>
 
-  <p class="catch">言うのは一言。<br>後はシールが届くだけ。</p>
+<div class="wrap">
+  <p class="catch">「定型シール作成・シール印刷・ラベル作成なら定型シール直送便」</p>
+  <div class="info">只今、セキュリティ予防的措置が要らない形で、<br>全ページ公開となっております。</div>
   <p class="lead">お客様ごとに「顧客ボックス」があり、シールのデータ（SKU）と履歴（リビジョン）が登録されています。だから注文は、定型の言葉ひとつで済みます。</p>
 
   <a class="phrase" href="box.html"><b>「いつもの」</b><span>登録済みのSKUを、最新リビジョンのまま再発注。シールがなくなったら、リビジョンを叩くだけ。</span></a>
   <a class="phrase" href="box.html"><b>「バーコード」</b><span>「SKUが3つあります。リビジョンは…、どれにします？」― ボックスの中身が返ってきます。</span></a>
   <a class="phrase" href="order.html"><b>「新しく作りたい」</b><span>用途ごとの必要項目（デフォルトセット）が出てきます。入れたら、新しいSKUの完成です。</span></a>
 
-  <section class="box">
+  <section class="box" id="system">
     <h2>仕組み</h2>
     <div class="steps">
       <b>1.</b> 顧客ボックスを作る（リードミー・雛形・SKU）<br>
@@ -52,7 +75,7 @@
     </div>
   </section>
 
-  <section class="box">
+  <section class="box" id="rules">
     <h2>決まりごと</h2>
     <ul class="feat">
       <li>基本は全部デフォルト素材。グレードアップはオプション</li>
