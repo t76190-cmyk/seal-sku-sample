@@ -3,103 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>シールSKUサンプル ― 顧客ボックス</title>
+<title>定型シール直送便 ― サンプル</title>
 <style>
-  :root{ --ink:#1c2733; --accent:#f39800; --teal:#008E87; --line:#d8dee4; --bg:#f6f7f5; --card:#ffffff; }
+  :root{ --ink:#1c2733; --accent:#f39800; --teal:#008E87; --red:#e60012; --line:#d8dee4; --bg:#f6f7f5; --card:#ffffff; }
   *{ box-sizing:border-box; }
   body{ margin:0; font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); }
   .wrap{ max-width:640px; margin:0 auto; padding:20px 16px 48px; }
-  header h1{ font-size:26px; margin:8px 0 4px; }
-  header p{ margin:0 0 16px; color:#5a6672; font-size:14px; line-height:1.7; }
-  .box{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
-  .box h2{ font-size:18px; margin:0 0 8px; }
-  .meta{ font-size:14px; line-height:1.9; }
-  .meta b{ font-size:16px; }
-  .readme{ background:#fbf7ec; border:1px dashed var(--accent); border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.8; margin-top:10px; }
-  .sku{ border-top:3px solid var(--teal); }
-  .sku.null{ border-top-color:var(--accent); }
-  .sku h3{ font-size:20px; margin:2px 0 6px; }
-  .badge{ display:inline-block; background:var(--teal); color:#fff; font-weight:700; font-size:13px; border-radius:999px; padding:3px 12px; }
-  .badge.none{ background:#9aa5ae; }
-  .spec{ font-size:14px; line-height:1.9; margin:10px 0; }
-  .revs{ font-size:13px; color:#5a6672; line-height:1.8; border-top:1px solid var(--line); padding-top:8px; }
-  .revs b{ color:var(--ink); }
-  button.order{ width:100%; margin-top:12px; padding:16px; font-size:18px; font-weight:700; color:#fff; background:var(--accent); border:none; border-radius:12px; cursor:pointer; }
-  button.order:active{ opacity:.85; }
-  .result{ display:none; margin-top:12px; background:#eef7f6; border:1px solid var(--teal); border-radius:10px; padding:12px; font-size:15px; line-height:1.8; }
-  .pay{ font-size:13px; color:#5a6672; margin-top:8px; }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .logo{ background:var(--red); color:#fff; font-weight:900; font-size:34px; width:60px; height:60px; display:flex; align-items:center; justify-content:center; border-radius:8px; }
+  .brand h1{ font-size:26px; margin:0; }
+  .brand p{ margin:2px 0 0; font-size:13px; color:#5a6672; }
+  .catch{ font-size:21px; font-weight:900; line-height:1.6; margin:22px 0 6px; }
+  .lead{ font-size:14px; color:#5a6672; line-height:1.8; margin:0 0 18px; }
+  a.phrase{ display:block; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--accent); border-radius:12px; padding:16px; margin-bottom:12px; text-decoration:none; color:var(--ink); }
+  a.phrase b{ font-size:20px; display:block; margin-bottom:4px; }
+  a.phrase span{ font-size:13px; color:#5a6672; line-height:1.7; }
+  .box{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:20px 0 16px; }
+  .box h2{ font-size:18px; margin:0 0 10px; }
+  .steps{ font-size:15px; line-height:2.1; }
+  .steps b{ color:var(--red); }
+  ul.feat{ font-size:14px; line-height:2; margin:0; padding-left:20px; }
   footer{ font-size:13px; color:#5a6672; line-height:1.9; margin-top:24px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>シールSKUサンプル</h1>
-    <p>顧客ボックスの表示サンプルです。ここに表示されるのは「データが有ること」だけ。<br>実データ（版・画像・顧客情報）は Google ドライブ側で別管理しています。</p>
-  </header>
+  <div class="brand">
+    <div class="logo">定</div>
+    <div>
+      <h1>定型シール直送便</h1>
+      <p>シール版グーグル ― サンプルサイト</p>
+    </div>
+  </div>
 
-  <p style="margin:0 0 16px;"><a href="order.html" style="display:block;text-align:center;background:#1c2733;color:#fff;font-weight:700;font-size:17px;padding:15px;border-radius:12px;text-decoration:none;">＋ 新規注文はこちら</a></p>
+  <p class="catch">言うのは一言。<br>後はシールが届くだけ。</p>
+  <p class="lead">お客様ごとに「顧客ボックス」があり、シールのデータ（SKU）と履歴（リビジョン）が登録されています。だから注文は、定型の言葉ひとつで済みます。</p>
+
+  <a class="phrase" href="box.html"><b>「いつもの」</b><span>登録済みのSKUを、最新リビジョンのまま再発注。シールがなくなったら、リビジョンを叩くだけ。</span></a>
+  <a class="phrase" href="box.html"><b>「バーコード」</b><span>「SKUが3つあります。リビジョンは…、どれにします？」― ボックスの中身が返ってきます。</span></a>
+  <a class="phrase" href="order.html"><b>「新しく作りたい」</b><span>用途ごとの必要項目（デフォルトセット）が出てきます。入れたら、新しいSKUの完成です。</span></a>
 
   <section class="box">
-    <h2>顧客ボックス</h2>
-    <div class="meta">
-      顧客ID：<b>CUST-0001</b>（サンプル）<br>
-      請求：決済ごと ／ 送付先：登録あり <span class="badge">データアリ</span>
-    </div>
-    <div class="readme">
-      <b>リードミー</b><br>
-      このボックスには、リードミー・雛形・SKU が入っています。変更は上書きではなく、リビジョン追加で記録します。シールがなくなったら、最新リビジョンを叩くだけで再発注できます。
+    <h2>仕組み</h2>
+    <div class="steps">
+      <b>1.</b> 顧客ボックスを作る（リードミー・雛形・SKU）<br>
+      <b>2.</b> 定型の言葉で注文する<br>
+      <b>3.</b> 店は印刷して、シールを送るだけ
     </div>
   </section>
 
-  <section class="box sku">
-    <h3>SKU-001　焼きそば名刺シール</h3>
-    <span class="badge">データアリ</span>
-    <div class="spec">
-      用途：名刺に貼るデコシール<br>
-      版データ：アリ（ドライブ側）／ 雛形：アリ
-    </div>
-    <div class="revs">
-      リビジョン履歴<br>
-      <b>rev.3</b>（最新）2026-11-30　文言を微調整<br>
-      rev.2　2026-11-20　サイズ変更<br>
-      rev.1　2026-11-14　初回登録
-    </div>
-    <button class="order" data-sku="SKU-001 焼きそば名刺シール" data-rev="rev.3">リビジョンを叩く（再発注）</button>
-    <div class="result"></div>
-    <div class="pay">決済：クレジット（事前入金／掛け売り対応）</div>
-  </section>
-
-  <section class="box sku null">
-    <h3>SKU-002　ヌル🐢シール</h3>
-    <span class="badge">データアリ</span>
-    <div class="spec">
-      用途：キャラクターシール<br>
-      版データ：アリ（ドライブ側）／ 雛形：アリ
-    </div>
-    <div class="revs">
-      リビジョン履歴<br>
-      <b>rev.1</b>（最新）2026-11-30　初回登録（光るヌル版）
-    </div>
-    <button class="order" data-sku="SKU-002 ヌル🐢シール" data-rev="rev.1">リビジョンを叩く（再発注）</button>
-    <div class="result"></div>
-    <div class="pay">決済：クレジット（事前入金／掛け売り対応）</div>
+  <section class="box">
+    <h2>決まりごと</h2>
+    <ul class="feat">
+      <li>基本は全部デフォルト素材。グレードアップはオプション</li>
+      <li>選択はラジオボタン。デフォルトに丸が入っています</li>
+      <li>決済はクレジット。事前入金も、掛け売りも</li>
+      <li>顧客登録はメール・WEB会議で個別対応。既存のお客様はコードを入れるだけで登録済みに</li>
+      <li>送付先は、希望すると表示。打ち込むこともできます</li>
+      <li>顧客データは Google ドライブで別管理。公開側は「データアリ」の表示だけ</li>
+      <li>PHP不使用。静的ページ ＋ Cloud Run ＋ ドライブで作れます</li>
+    </ul>
   </section>
 
   <footer>
     これは仕組みのサンプルです。実際の注文・決済は行われません。<br>
-    構成：GitHub（表示とコード）／ Google ドライブ（顧客データ）／ Cloud Run（注文・決済の処理）。この形のまま実用へ移植できます。
+    顧客ボックスのサンプルは「いつもの」から、新規注文のサンプルは「新しく作りたい」から見られます。
   </footer>
 </div>
-<script>
-  document.querySelectorAll('button.order').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var box = btn.parentElement.querySelector('.result');
-      box.style.display = 'block';
-      box.innerHTML = '注文デモを受け付けました。<br><b>' + btn.dataset.sku + '</b> を <b>' + btn.dataset.rev + '</b> の内容で再発注、という流れです。<br>（サンプル表示のため、実際の発注・決済は行われません）';
-      box.scrollIntoView({behavior:'smooth', block:'center'});
-    });
-  });
-</script>
 </body>
 </html>

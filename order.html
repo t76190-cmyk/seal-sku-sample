@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>新規注文 ― シールSKUサンプル</title>
+<title>新規注文 ― 定型シール直送便サンプル</title>
 <style>
   :root{ --ink:#1c2733; --accent:#f39800; --teal:#008E87; --line:#d8dee4; --bg:#f6f7f5; --card:#ffffff; }
   *{ box-sizing:border-box; }
@@ -31,6 +31,11 @@
 </head>
 <body>
 <div class="wrap">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+  <div style="background:#e60012;color:#fff;font-weight:900;font-size:26px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:6px;">定</div>
+  <div style="font-weight:900;font-size:20px;">定型シール直送便</div>
+  <a href="index.html" style="margin-left:auto;font-size:13px;color:#008E87;">トップへ</a>
+</div>
   <h1>新規注文</h1>
   <p class="lead">用途を選ぶと、必要な表示の「デフォルトセット」が出てきます。項目を埋めるだけで、シールSKUが作れます。</p>
 
@@ -58,6 +63,12 @@
       <b>バーコードが無い場合</b><br>
       JANコードは、GS1 Japan に事業者コードの登録をして取得します。登録の案内も、取得の代行もできます。コードが決まれば、このSKUにそのまま入ります。
     </div>
+    <label>素材・用紙（基本はデフォルト素材）</label>
+    <div class="radio">
+      <label><input type="radio" name="mat" value="default" checked>デフォルト素材</label>
+      <label><input type="radio" name="mat" value="outdoor">屋外用にグレードアップ</label>
+      <label><input type="radio" name="mat" value="premium">プレミアム仕上げ</label>
+    </div>
     <label for="pay">決済</label>
     <select id="pay">
       <option>クレジット（事前入金）</option>
@@ -67,7 +78,7 @@
     <div class="result" id="result"></div>
   </section>
 
-  <a class="back" href="index.html">← 顧客ボックスに戻る</a>
+  <a class="back" href="box.html">← 顧客ボックスに戻る</a>
 
   <footer>
     これは仕組みのサンプルです。実際の注文・決済は行われません。<br>
