@@ -75,6 +75,7 @@
       rev.1　2026-11-14　初回登録
     </div>
     <button class="order" data-sku="SKU-001 焼きそば名刺シール" data-rev="rev.3">リビジョンを叩く（再発注）</button>
+    <div class="result confirm"></div>
     <div class="result"></div>
     <div class="pay">決済：クレジット（事前入金／掛け売り対応）</div>
   </section>
@@ -91,6 +92,7 @@
       <b>rev.1</b>（最新）2026-11-30　初回登録（光るヌル版）
     </div>
     <button class="order" data-sku="SKU-002 ヌル🐢シール" data-rev="rev.1">リビジョンを叩く（再発注）</button>
+    <div class="result confirm"></div>
     <div class="result"></div>
     <div class="pay">決済：クレジット（事前入金／掛け売り対応）</div>
   </section>
@@ -103,10 +105,25 @@
 <script>
   document.querySelectorAll('button.order').forEach(function(btn){
     btn.addEventListener('click', function(){
-      var box = btn.parentElement.querySelector('.result');
-      box.style.display = 'block';
-      box.innerHTML = '注文デモを受け付けました。<br><b>' + btn.dataset.sku + '</b> を <b>' + btn.dataset.rev + '</b> の内容で再発注、という流れです。<br>（サンプル表示のため、実際の発注・決済は行われません）';
-      box.scrollIntoView({behavior:'smooth', block:'center'});
+      var card = btn.parentElement;
+      var cbox = card.querySelector('.confirm');
+      var rbox = card.querySelector('.result:not(.confirm)');
+      rbox.style.display = 'none';
+      cbox.style.display = 'block';
+      cbox.innerHTML = '<b>AIが確認します</b><br>' +
+        'そうね、<b>' + btn.dataset.sku + '</b>、いつもの <b>' + btn.dataset.rev + '</b> の内容ですね。<br>' +
+        '決済はクレジット（事前入金／掛け売り対応）で、発送先は登録済みのご住所へ。到着は3〜4日頃の見込みです。<br>' +
+        'いきなり決済にはなりません。よければ確定してください。' +
+        '<button class="go" style="width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#008E87;border:none;border-radius:10px;cursor:pointer;">はい、この内容で再発注します</button>' +
+        '<button class="back2" style="width:100%;margin-top:8px;padding:12px;font-size:14px;background:#fff;color:#1c2733;border:1px solid #d8dee4;border-radius:10px;cursor:pointer;">やめとく</button>';
+      cbox.scrollIntoView({behavior:'smooth', block:'center'});
+      cbox.querySelector('.back2').addEventListener('click', function(){ cbox.style.display = 'none'; });
+      cbox.querySelector('.go').addEventListener('click', function(){
+        cbox.style.display = 'none';
+        rbox.style.display = 'block';
+        rbox.innerHTML = '注文デモを受け付けました。<br><b>' + btn.dataset.sku + '</b> を <b>' + btn.dataset.rev + '</b> の内容で再発注、という流れです。<br>（サンプル表示のため、実際の発注・決済は行われません）';
+        rbox.scrollIntoView({behavior:'smooth', block:'center'});
+      });
     });
   });
 </script>
