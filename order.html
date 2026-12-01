@@ -131,6 +131,17 @@
       'いきなり決済にはなりません。よければ、下のボタンで確定してください。' +
       '<button id="go" style="width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#008E87;border:none;border-radius:10px;cursor:pointer;">はい、この内容で注文します</button>' +
       '<button id="back2" style="width:100%;margin-top:8px;padding:12px;font-size:14px;background:#fff;color:#1c2733;border:1px solid #d8dee4;border-radius:10px;cursor:pointer;">もどって直す</button>';
+    if (document.querySelector('input[name=mat]:checked').value === 'default') {
+      var alt = document.createElement('button');
+      alt.textContent = 'それは困る、という方へ ― 代案：屋外用にグレードアップする';
+      alt.style.cssText = 'width:100%;margin-top:8px;padding:12px;font-size:14px;font-weight:700;background:#f39800;color:#fff;border:none;border-radius:10px;cursor:pointer;';
+      alt.addEventListener('click', function(){
+        document.querySelector('input[name=mat][value=outdoor]').checked = true;
+        confirmBox.style.display = 'none';
+        document.getElementById('submit').click();
+      });
+      confirmBox.appendChild(alt);
+    }
     confirmBox.scrollIntoView({behavior:'smooth', block:'center'});
     document.getElementById('back2').addEventListener('click', function(){ confirmBox.style.display = 'none'; });
     document.getElementById('go').addEventListener('click', function(){
