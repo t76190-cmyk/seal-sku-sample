@@ -1,0 +1,10 @@
+{
+  "customer_id": "CUST-0001",
+  "note": "sample: existence flags only. real data lives in Google Drive.",
+  "billing": "per_payment",
+  "delivery": { "address": "registered", "addressee": "registered" },
+  "skus": [
+    { "sku": "SKU-001", "name": "焼きそば名刺シール", "data": "あり", "template": "あり", "latest_revision": "rev.3" },
+    { "sku": "SKU-002", "name": "ヌルシール", "data": "あり", "template": "あり", "latest_revision": "rev.1" }
+  ]
+}
