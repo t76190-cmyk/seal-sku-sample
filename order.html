@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新規注文 ― シールSKUサンプル</title>
+<style>
+  :root{ --ink:#1c2733; --accent:#f39800; --teal:#008E87; --line:#d8dee4; --bg:#f6f7f5; --card:#ffffff; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap{ max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  h1{ font-size:26px; margin:8px 0 4px; }
+  .lead{ color:#5a6672; font-size:14px; line-height:1.7; margin:0 0 16px; }
+  .box{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .box h2{ font-size:18px; margin:0 0 10px; }
+  label{ display:block; font-size:14px; font-weight:700; margin:14px 0 6px; }
+  label:first-of-type{ margin-top:0; }
+  select, input[type=text]{ width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .setlist{ background:#fbf7ec; border:1px dashed var(--accent); border-radius:10px; padding:12px 14px; font-size:14px; line-height:2; margin-top:10px; }
+  .setlist b{ font-size:15px; }
+  .radio{ display:flex; gap:10px; }
+  .radio label{ flex:1; font-weight:400; border:1px solid var(--line); border-radius:10px; padding:12px; text-align:center; margin:0; cursor:pointer; }
+  .radio input{ margin-right:6px; }
+  .explain{ display:none; background:#eef7f6; border:1px solid var(--teal); border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.9; margin-top:10px; }
+  button.order{ width:100%; margin-top:16px; padding:16px; font-size:18px; font-weight:700; color:#fff; background:var(--accent); border:none; border-radius:12px; cursor:pointer; }
+  button.order:active{ opacity:.85; }
+  .result{ display:none; margin-top:12px; background:#eef7f6; border:1px solid var(--teal); border-radius:10px; padding:12px 14px; font-size:15px; line-height:1.9; }
+  .back{ display:inline-block; margin-top:8px; font-size:14px; color:var(--teal); }
+  footer{ font-size:13px; color:#5a6672; line-height:1.9; margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>新規注文</h1>
+  <p class="lead">用途を選ぶと、必要な表示の「デフォルトセット」が出てきます。項目を埋めるだけで、シールSKUが作れます。</p>
+
+  <section class="box">
+    <h2>1. 用途とデフォルトセット</h2>
+    <label for="set">用途</label>
+    <select id="set">
+      <option value="retort">レトルト食品を売りたい</option>
+      <option value="meishi">名刺シールを作りたい</option>
+      <option value="sanpai">産廃の保管場所表示を作りたい</option>
+    </select>
+    <div class="setlist" id="setlist"></div>
+  </section>
+
+  <section class="box">
+    <h2>2. シールSKUの項目を埋める</h2>
+    <label for="pname">商品名・案件名</label>
+    <input type="text" id="pname" placeholder="例：うちのレトルトカレー">
+    <label>バーコード（JAN）</label>
+    <div class="radio">
+      <label><input type="radio" name="jan" value="yes" checked>取得済み</label>
+      <label><input type="radio" name="jan" value="no">まだ無い</label>
+    </div>
+    <div class="explain" id="jan-explain">
+      <b>バーコードが無い場合</b><br>
+      JANコードは、GS1 Japan に事業者コードの登録をして取得します。登録の案内も、取得の代行もできます。コードが決まれば、このSKUにそのまま入ります。
+    </div>
+    <label for="pay">決済</label>
+    <select id="pay">
+      <option>クレジット（事前入金）</option>
+      <option>掛け売り（法人のお客様）</option>
+    </select>
+    <button class="order" id="submit">この内容で注文する（デモ）</button>
+    <div class="result" id="result"></div>
+  </section>
+
+  <a class="back" href="index.html">← 顧客ボックスに戻る</a>
+
+  <footer>
+    これは仕組みのサンプルです。実際の注文・決済は行われません。<br>
+    注文が入ると、顧客ボックスに新しいSKU（rev.1）が作られ、シールが届きます。
+  </footer>
+</div>
+<script>
+  var SETS = {
+    retort: { title:'レトルト食品セット', items:['食品表示（名称・原材料名・内容量）','アレルゲン表示','賞味期限','保存方法','販売者・製造者','バーコード（JAN）','表面の表紙シール（商品名・意匠）'] },
+    meishi: { title:'名刺シールセット', items:['氏名・肩書','連絡先','意匠（写真・イラスト）','貼る面のサイズ'] },
+    sanpai: { title:'産廃保管場所セット', items:['保管場所の表示板項目','廃棄物の種類','保管上限','管理者名','許可番号'] }
+  };
+  var setSel = document.getElementById('set');
+  var setList = document.getElementById('setlist');
+  function renderSet(){
+    var s = SETS[setSel.value];
+    setList.innerHTML = '<b>' + s.title + '</b> ― 必要なもの<br>' + s.items.map(function(i){ return '・' + i; }).join('<br>');
+  }
+  setSel.addEventListener('change', renderSet);
+  renderSet();
+
+  var janExplain = document.getElementById('jan-explain');
+  document.querySelectorAll('input[name=jan]').forEach(function(r){
+    r.addEventListener('change', function(){
+      janExplain.style.display = (document.querySelector('input[name=jan]:checked').value === 'no') ? 'block' : 'none';
+    });
+  });
+
+  document.getElementById('submit').addEventListener('click', function(){
+    var name = document.getElementById('pname').value.trim() || '（名称未入力）';
+    var s = SETS[setSel.value];
+    var box = document.getElementById('result');
+    box.style.display = 'block';
+    box.innerHTML = '注文デモを受け付けました。<br>「' + name + '」は <b>' + s.title + '</b> で、顧客ボックスに新しいSKU（rev.1）として登録されます。<br>全部揃えば、シールが届きます。（サンプル表示のため、実際の発注・決済は行われません）';
+    box.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+</script>
+</body>
+</html>
