@@ -78,7 +78,8 @@
       <option>クレジット（事前入金）</option>
       <option>掛け売り（法人のお客様）</option>
     </select>
-    <button class="order" id="submit">この内容で注文する（デモ）</button>
+    <button class="order" id="submit">この内容で注文したい</button>
+    <div class="result" id="confirm"></div>
     <div class="result" id="result"></div>
   </section>
 
@@ -111,13 +112,33 @@
     });
   });
 
+  var confirmBox = document.getElementById('confirm');
+  var resultBox = document.getElementById('result');
   document.getElementById('submit').addEventListener('click', function(){
-    var name = document.getElementById('pname').value.trim() || '（名称未入力）';
+    var name = document.getElementById('pname').value.trim();
     var s = SETS[setSel.value];
-    var box = document.getElementById('result');
-    box.style.display = 'block';
-    box.innerHTML = '注文デモを受け付けました。<br>「' + name + '」は <b>' + s.title + '</b> で、顧客ボックスに新しいSKU（rev.1）として登録されます。<br>全部揃えば、シールが届きます。（サンプル表示のため、実際の発注・決済は行われません）';
-    box.scrollIntoView({behavior:'smooth', block:'center'});
+    var jan = document.querySelector('input[name=jan]:checked').value === 'yes' ? '取得済み' : 'まだ無い（取得の案内をします）';
+    var matLabel = {default:'デフォルト素材', outdoor:'屋外用にグレードアップ', premium:'プレミアム仕上げ'}[document.querySelector('input[name=mat]:checked').value];
+    var pay = document.getElementById('pay').value;
+    resultBox.style.display = 'none';
+    confirmBox.style.display = 'block';
+    confirmBox.innerHTML = '<b>AIが確認します</b><br>' +
+      'セット：' + s.title + '<br>' +
+      '商品名：' + (name ? name : '<b>未入力です</b>') + '<br>' +
+      'バーコード：' + jan + '<br>' +
+      '素材・用紙：' + matLabel + '<br>' +
+      '決済：' + pay + '<br>' +
+      '送付先：登録済み（希望すると表示・打ち込みもできます）<br>' +
+      '<button id="go" style="width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#008E87;border:none;border-radius:10px;cursor:pointer;">はい、この内容で注文します</button>' +
+      '<button id="back2" style="width:100%;margin-top:8px;padding:12px;font-size:14px;background:#fff;color:#1c2733;border:1px solid #d8dee4;border-radius:10px;cursor:pointer;">もどって直す</button>';
+    confirmBox.scrollIntoView({behavior:'smooth', block:'center'});
+    document.getElementById('back2').addEventListener('click', function(){ confirmBox.style.display = 'none'; });
+    document.getElementById('go').addEventListener('click', function(){
+      confirmBox.style.display = 'none';
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = '注文デモを受け付けました。<br>「' + (name || '（名称未入力）') + '」は <b>' + s.title + '</b> で、顧客ボックスに新しいSKU（rev.1）として登録されます。<br>全部揃えば、シールが届きます。（サンプル表示のため、実際の発注・決済は行われません）';
+      resultBox.scrollIntoView({behavior:'smooth', block:'center'});
+    });
   });
 </script>
 </body>
