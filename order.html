@@ -118,17 +118,17 @@
     var name = document.getElementById('pname').value.trim();
     var s = SETS[setSel.value];
     var jan = document.querySelector('input[name=jan]:checked').value === 'yes' ? '取得済み' : 'まだ無い（取得の案内をします）';
-    var matLabel = {default:'デフォルト素材', outdoor:'屋外用にグレードアップ', premium:'プレミアム仕上げ'}[document.querySelector('input[name=mat]:checked').value];
     var pay = document.getElementById('pay').value;
     resultBox.style.display = 'none';
     confirmBox.style.display = 'block';
+    var matTalk = {default:'デフォルト素材で、コスパも良く人気です', outdoor:'屋外用にグレードアップですね。長持ちします', premium:'プレミアム仕上げですね。見栄えが一段上がります'}[document.querySelector('input[name=mat]:checked').value];
+    var janTalk = document.querySelector('input[name=jan]:checked').value === 'yes' ? 'バーコードは取得済みのもので進めます' : 'バーコードはまだ無いとのこと、取得の案内も一緒にお付けします';
     confirmBox.innerHTML = '<b>AIが確認します</b><br>' +
-      'セット：' + s.title + '<br>' +
-      '商品名：' + (name ? name : '<b>未入力です</b>') + '<br>' +
-      'バーコード：' + jan + '<br>' +
-      '素材・用紙：' + matLabel + '<br>' +
-      '決済：' + pay + '<br>' +
-      '送付先：登録済み（希望すると表示・打ち込みもできます）<br>' +
+      'そうね、' + matTalk + '。<br>' +
+      (name ? '商品は「' + name + '」、' + s.title + 'で作ります。<br>' : '<b>商品名がまだ未入力です。</b>入れてもらえたら進めます。<br>') +
+      janTalk + '。<br>' +
+      '決済は' + pay + 'で、発送先は登録済みのご住所へ。到着は3〜4日頃の見込みです。<br>' +
+      'いきなり決済にはなりません。よければ、下のボタンで確定してください。' +
       '<button id="go" style="width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#008E87;border:none;border-radius:10px;cursor:pointer;">はい、この内容で注文します</button>' +
       '<button id="back2" style="width:100%;margin-top:8px;padding:12px;font-size:14px;background:#fff;color:#1c2733;border:1px solid #d8dee4;border-radius:10px;cursor:pointer;">もどって直す</button>';
     confirmBox.scrollIntoView({behavior:'smooth', block:'center'});
