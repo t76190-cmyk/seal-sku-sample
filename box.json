@@ -1,10 +1,1 @@
-{
-  "customer_id": "CUST-0001",
-  "note": "sample: existence flags only. real data lives in Google Drive.",
-  "billing": "per_payment",
-  "delivery": { "address": "registered", "addressee": "registered" },
-  "skus": [
-    { "sku": "SKU-001", "name": "焼きそば名刺シール", "data": "あり", "template": "あり", "latest_revision": "rev.3" },
-    { "sku": "SKU-002", "name": "ヌルシール", "data": "あり", "template": "あり", "latest_revision": "rev.1" }
-  ]
-}
+{"billing":"per_payment","customer_id":"CUST-0001","delivery":{"address":"registered","addressee":"registered"},"note":"sample: existence flags only. real data lives in Google Drive.","skus":[{"data":"あり","latest_revision":"rev.3","name":"家紋ヌルシール（あずま・金文字）","sku":"SKU-001","template":"あり"},{"data":"あり","latest_revision":"rev.1","name":"家紋ヌルシール（カラー・あずま）","sku":"SKU-002","template":"あり"},{"data":"あり","latest_revision":"rev.1","name":"家紋ヌル印影（朱）","sku":"SKU-003","template":"あり"}]}
