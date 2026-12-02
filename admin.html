@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注文管理 ― 定型シール直送便サンプル（店側）</title>
+<style>
+  :root{ --ink:#1c2733; --accent:#f39800; --teal:#008E87; --gold:#c9a227; --line:#d8dee4; --bg:#f6f7f5; --card:#ffffff; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap{ max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  header h1{ font-size:26px; margin:8px 0 4px; }
+  header p{ margin:0 0 16px; color:#5a6672; font-size:14px; line-height:1.7; }
+  .summary{ display:flex; gap:10px; margin-bottom:16px; }
+  .summary .cell{ flex:1; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 6px; text-align:center; }
+  .summary .num{ font-size:26px; font-weight:900; display:block; }
+  .summary .lbl{ font-size:12px; color:#5a6672; }
+  .order{ background:var(--card); border:1px solid var(--line); border-top:3px solid var(--gold); border-radius:14px; padding:16px; margin-bottom:16px; }
+  .order h3{ font-size:18px; margin:2px 0 6px; }
+  .meta{ font-size:14px; line-height:1.9; }
+  .meta b{ font-size:15px; }
+  .pill{ display:inline-block; font-weight:700; font-size:13px; border-radius:999px; padding:3px 12px; color:#fff; background:#9aa5ae; }
+  .pill.paid{ background:var(--teal); }
+  .pill.unpaid{ background:#c0504d; }
+  .row{ display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .row label{ font-size:14px; font-weight:700; }
+  select.status{ flex:1; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .note{ font-size:13px; color:#5a6672; line-height:1.8; margin-top:10px; }
+  footer{ font-size:13px; color:#5a6672; line-height:1.9; margin-top:24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div style="background:#e60012;margin:-20px -16px 16px;padding:12px 16px;display:flex;align-items:center;gap:10px;">
+  <div style="border:2.5px solid #fff;color:#fff;width:44px;height:44px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <div style="font-weight:900;font-size:22px;line-height:1;">定</div>
+    <div style="font-size:5.5px;letter-spacing:.1em;font-weight:700;margin-top:2px;">TEIKEI DIRECT</div>
+  </div>
+  <div style="color:#fff;font-weight:900;font-style:italic;font-size:19px;">定型シール直送便</div>
+  <a href="index.html" style="margin-left:auto;color:#fff;font-size:13px;">トップへ</a>
+</div>
+
+  <header>
+    <h1>注文管理（店側）</h1>
+    <p>入った注文の一覧です。注文は顧客ボックスのSKUとリビジョンに紐づいています。状態を変えると、上の件数がその場で変わります（サンプルの動きです）。</p>
+  </header>
+
+  <div class="summary">
+    <div class="cell"><span class="num" id="sum-new">0</span><span class="lbl">受付</span></div>
+    <div class="cell"><span class="num" id="sum-print">0</span><span class="lbl">印刷中</span></div>
+    <div class="cell"><span class="num" id="sum-ship">0</span><span class="lbl">発送済み</span></div>
+  </div>
+
+  <div id="orders"></div>
+
+  <footer>
+    これは仕組みのサンプルです。表示されている注文はサンプルデータで、状態の変更はこのページの中だけの動きです。<br>
+    実運用では、注文データは Cloud Run 側で処理し、顧客データは Google ドライブで別管理します。公開側に顧客の中身は置きません。
+  </footer>
+</div>
+<script>
+  var ORDERS = [
+    { id:'ORD-0003', date:'2026-12-02', cust:'CUST-0001', sku:'SKU-001 家紋ヌルシール（あずま・金文字）', rev:'rev.3', kind:'再発注（紋リビ）', qty:'ミニ 24mm × 100枚', pay:'クレジット（事前入金）', paid:true, status:'print' },
+    { id:'ORD-0002', date:'2026-12-02', cust:'CUST-0001', sku:'SKU-003 家紋ヌル印影（朱）', rev:'rev.1', kind:'新規注文', qty:'印鑑 丸印 15mm × 1個', pay:'クレジット（事前入金）', paid:true, status:'ship' },
+    { id:'ORD-0001', date:'2026-12-01', cust:'CUST-0001', sku:'SKU-002 家紋ヌルシール（カラー・あずま）', rev:'rev.1', kind:'新規注文', qty:'標準 40mm × 50枚', pay:'掛け売り（法人）', paid:false, status:'new' }
+  ];
+  var STATUS = [ ['new','受付'], ['print','印刷中'], ['ship','発送済み'] ];
+  var list = document.getElementById('orders');
+  function renderSummary(){
+    var c = { new:0, print:0, ship:0 };
+    ORDERS.forEach(function(o){ c[o.status]++; });
+    document.getElementById('sum-new').textContent = c.new;
+    document.getElementById('sum-print').textContent = c.print;
+    document.getElementById('sum-ship').textContent = c.ship;
+  }
+  ORDERS.forEach(function(o){
+    var card = document.createElement('section');
+    card.className = 'order';
+    var opts = STATUS.map(function(s){
+      return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + s[1] + '</option>';
+    }).join('');
+    card.innerHTML =
+      '<h3>' + o.id + '　' + o.sku + '</h3>' +
+      '<div class="meta">' +
+      '注文日：' + o.date + ' ／ 顧客：<b>' + o.cust + '</b><br>' +
+      'リビジョン：<b>' + o.rev + '</b> ／ 種別：' + o.kind + '<br>' +
+      '数量：' + o.qty + '<br>' +
+      '決済：' + o.pay + '　<span class="pill ' + (o.paid ? 'paid">入金確認済み' : 'unpaid">入金待ち') + '</span>' +
+      '</div>' +
+      '<div class="row"><label>状態</label><select class="status">' + opts + '</select></div>' +
+      '<div class="note">発送先・宛名は顧客ボックスの登録どおり（このページには表示しません）。</div>';
+    card.querySelector('select.status').addEventListener('change', function(ev){
+      o.status = ev.target.value;
+      renderSummary();
+    });
+    list.appendChild(card);
+  });
+  renderSummary();
+</script>
+</body>
+</html>
