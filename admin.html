@@ -42,7 +42,7 @@
 
   <header>
     <h1>注文管理（店側）</h1>
-    <p>入った注文の一覧です。注文は顧客ボックスのSKUとリビジョンに紐づいています。状態を変えると、上の件数がその場で変わります（サンプルの動きです）。</p>
+    <p>入った注文の一覧です。注文ページから入った注文は、この画面の先頭に並びます。入金確認ポチと状態の変更は保存されます。見本の3件は下に残しています。</p>
   </header>
 
   <div class="summary">
@@ -64,6 +64,13 @@
     { id:'ORD-0002', date:'2026-12-02', cust:'CUST-0001', sku:'SKU-003 家紋ヌル印影（朱）', rev:'rev.1', kind:'新規注文', qty:'印鑑 丸印 15mm × 1個', pay:'クレジット（事前入金）', paid:true, status:'ship' },
     { id:'ORD-0001', date:'2026-12-01', cust:'CUST-0001', sku:'SKU-002 家紋ヌルシール（カラー・あずま）', rev:'rev.1', kind:'新規注文', qty:'標準 40mm × 50枚', pay:'掛け売り（法人）', paid:false, status:'new' }
   ];
+  var KEY = 'seal_orders_v1';
+  var savedOrders = [];
+  try { savedOrders = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { savedOrders = []; }
+  ORDERS = savedOrders.concat(ORDERS);
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(ORDERS.filter(function(o){ return o.real; }))); } catch(e) {}
+  }
   var STATUS = [ ['new','受付'], ['print','印刷中'], ['ship','発送済み'] ];
   var list = document.getElementById('orders');
   function renderSummary(){
@@ -86,12 +93,23 @@
       'リビジョン：<b>' + o.rev + '</b> ／ 種別：' + o.kind + '<br>' +
       '数量：' + o.qty + '<br>' +
       '決済：' + o.pay + '　<span class="pill ' + (o.paid ? 'paid">入金確認済み' : 'unpaid">入金待ち') + '</span>' +
+      (o.amount ? '<br>金額：<b>¥' + o.amount.toLocaleString() + '</b>（税込）' : '') +
+      (o.paid ? '' : '<div class="row"><button class="confirm-pay" style="flex:1;padding:12px;font-size:15px;font-weight:700;color:#fff;background:#008E87;border:none;border-radius:10px;cursor:pointer;">入金を確認した（ポチ）</button></div>') +
       '</div>' +
       '<div class="row"><label>状態</label><select class="status">' + opts + '</select></div>' +
       '<div class="note">発送先・宛名は顧客ボックスの登録どおり（このページには表示しません）。</div>';
     card.querySelector('select.status').addEventListener('change', function(ev){
       o.status = ev.target.value;
+      persist();
       renderSummary();
+    });
+    var cp = card.querySelector('.confirm-pay');
+    if (cp) cp.addEventListener('click', function(){
+      o.paid = true;
+      persist();
+      var pill = card.querySelector('.pill');
+      pill.className = 'pill paid'; pill.textContent = '入金確認済み';
+      cp.remove();
     });
     list.appendChild(card);
   });

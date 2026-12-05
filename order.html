@@ -97,6 +97,7 @@
     <label for="pay">決済</label>
     <select id="pay">
       <option>クレジット（事前入金）</option>
+      <option>銀行振込</option>
       <option>掛け売り（法人のお客様）</option>
     </select>
     <button class="order" id="submit">この内容で注文したい</button>
@@ -150,12 +151,17 @@
     var pay = document.getElementById('pay').value;
     resultBox.style.display = 'none';
     confirmBox.style.display = 'block';
+    var matKey = document.querySelector('input[name=mat]:checked').value;
+    var matAdd = {default:0, outdoor:500, premium:800}[matKey];
+    var matName = {default:'デフォルト素材', outdoor:'屋外用グレードアップ', premium:'金文字プレミアム'}[matKey];
+    var total = 2480 + matAdd;
     var matTalk = {default:'デフォルト素材で、コスパも良く人気です。正直にお伝えすると、この素材は屋外、とくに雨天には向きません。屋内で使う前提です', outdoor:'屋外用にグレードアップですね。雨にも強く長持ちします。その分、単価はデフォルトより上がります', premium:'金文字プレミアムですね。紋の見栄えが一段上がります。その分、単価は上がります'}[document.querySelector('input[name=mat]:checked').value];
     var designTalk = document.querySelector('input[name=design]:checked').value === 'ai' ? '紋はAIが作った候補から選んだ「' + document.querySelector('input[name=cand]:checked').value + '」で進めます。そのままシールの版になります' : '紋は持ち込み・登録済みのデータで進めます';
     confirmBox.innerHTML = '<b>AIが確認します</b><br>' +
       'そうね、' + matTalk + '。<br>' +
       (name ? '文字は「' + name + '」、' + s.title + 'で作ります。<br>' : '<b>入れる文字がまだ未入力です。</b>入れてもらえたら進めます。<br>') +
       designTalk + '。<br>' +
+      '金額：標準セット ¥2,480 ＋ 素材（' + matName + '）¥' + matAdd.toLocaleString() + ' ＝ 合計 <b>¥' + total.toLocaleString() + '</b>（税込・サンプル価格）<br>' +
       '決済は' + pay + 'で、発送先は登録済みのご住所へ。到着は3〜4日頃の見込みです。<br>' +
       'いきなり決済にはなりません。よければ、下のボタンで確定してください。' +
       '<button id="go" style="width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#008E87;border:none;border-radius:10px;cursor:pointer;">はい、この内容で注文します</button>' +
@@ -176,7 +182,20 @@
     document.getElementById('go').addEventListener('click', function(){
       confirmBox.style.display = 'none';
       resultBox.style.display = 'block';
-      resultBox.innerHTML = '注文デモを受け付けました。<br>「' + (name || '（文字未入力）') + '」の紋は <b>' + s.title + '</b> で、顧客ボックスに新しい紋SKU（rev.1）として登録されます。<br>全部揃えば、シールが届きます。（サンプル表示のため、実際の発注・決済は行われません）';
+      var now = new Date();
+      var ymd = now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0');
+      var KEY = 'seal_orders_v1';
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { saved = []; }
+      var seq = saved.filter(function(o){ return o.id.indexOf('ORD-' + ymd) === 0; }).length + 1;
+      var oid = 'ORD-' + ymd + '-' + String(seq).padStart(4,'0');
+      var order = { id: oid, date: now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0'),
+        cust: 'CUST-0001', sku: '新規紋「' + (name || '文字なし') + '」 ' + s.title, rev: 'rev.1', kind: '新規注文',
+        qty: '標準 40mm × 50枚', pay: pay, amount: total, paid: false, status: 'new', real: true };
+      saved.unshift(order);
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {}
+      var bank = pay === '銀行振込' ? '<br>お振込先：○○銀行 ○○支店 普通 0000000（サンプル表示）／名義：テイケイシール直送便<br>入金が確認でき次第、印刷に入ります。' : '';
+      resultBox.innerHTML = '注文を受け付けました。<br>注文番号：<b>' + oid + '</b> ／ 合計：<b>¥' + total.toLocaleString() + '</b>（税込・サンプル価格）<br>「' + (name || '（文字未入力）') + '」の紋は <b>' + s.title + '</b> で、顧客ボックスに新しい紋SKU（rev.1）として登録されます。' + bank + '<br>注文は店側の管理画面に届いています。（サンプルの仕組みのため、実際の発注・決済は行われません）';
       resultBox.scrollIntoView({behavior:'smooth', block:'center'});
     });
   });
