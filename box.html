@@ -28,6 +28,7 @@
   button.order{ width:100%; margin-top:12px; padding:16px; font-size:18px; font-weight:700; color:#fff; background:var(--accent); border:none; border-radius:12px; cursor:pointer; }
   button.order:active{ opacity:.85; }
   .result{ display:none; margin-top:12px; background:#eef7f6; border:1px solid var(--teal); border-radius:10px; padding:12px; font-size:15px; line-height:1.8; }
+  .rev-note{ display:none; margin-top:12px; background:#eef7f6; border:1px solid var(--teal); border-radius:10px; padding:12px; font-size:15px; line-height:1.8; }
   .pay{ font-size:13px; color:#5a6672; margin-top:8px; }
   footer{ font-size:13px; color:#5a6672; line-height:1.9; margin-top:24px; }
 </style>
@@ -77,6 +78,8 @@
       rev.2　2026-12-02　「あずま」を紋の下に<br>
       rev.1　2026-12-02　家紋単体で初回登録
     </div>
+    <div class="revsave" style="margin-top:10px;display:flex;gap:8px;"><input type="text" class="revmemo" placeholder="新しいリビジョンのメモ（例：文字を大きく）" style="flex:1;padding:10px;font-size:14px;border:1px solid #d8dee4;border-radius:10px;"><button class="save-rev" style="padding:10px 14px;font-size:14px;font-weight:700;background:#1c2733;color:#fff;border:none;border-radius:10px;cursor:pointer;">新しいリビジョンとして保存</button></div>
+    <div class="rev-note rev-done"></div>
     <button class="order" data-sku="SKU-001 家紋ヌルシール（あずま・金文字）" data-rev="rev.3">リビジョンを叩く（再発注）</button>
     <div class="result confirm"></div>
     <div class="result"></div>
@@ -95,6 +98,8 @@
       紋リビジョン履歴<br>
       <b>rev.1</b>（最新）2026-12-02　初回登録（カラー版）
     </div>
+    <div class="revsave" style="margin-top:10px;display:flex;gap:8px;"><input type="text" class="revmemo" placeholder="新しいリビジョンのメモ（例：文字を大きく）" style="flex:1;padding:10px;font-size:14px;border:1px solid #d8dee4;border-radius:10px;"><button class="save-rev" style="padding:10px 14px;font-size:14px;font-weight:700;background:#1c2733;color:#fff;border:none;border-radius:10px;cursor:pointer;">新しいリビジョンとして保存</button></div>
+    <div class="rev-note rev-done"></div>
     <button class="order" data-sku="SKU-002 家紋ヌルシール（カラー・あずま）" data-rev="rev.1">リビジョンを叩く（再発注）</button>
     <div class="result confirm"></div>
     <div class="result"></div>
@@ -113,6 +118,8 @@
       紋リビジョン履歴<br>
       <b>rev.1</b>（最新）2026-12-02　初回登録（朱の印影版）
     </div>
+    <div class="revsave" style="margin-top:10px;display:flex;gap:8px;"><input type="text" class="revmemo" placeholder="新しいリビジョンのメモ（例：文字を大きく）" style="flex:1;padding:10px;font-size:14px;border:1px solid #d8dee4;border-radius:10px;"><button class="save-rev" style="padding:10px 14px;font-size:14px;font-weight:700;background:#1c2733;color:#fff;border:none;border-radius:10px;cursor:pointer;">新しいリビジョンとして保存</button></div>
+    <div class="rev-note rev-done"></div>
     <button class="order" data-sku="SKU-003 家紋ヌル印影（朱）" data-rev="rev.1">リビジョンを叩く（再発注）</button>
     <div class="result confirm"></div>
     <div class="result"></div>
@@ -125,16 +132,51 @@
     店側の画面：<a href="admin.html">注文管理ページ</a>
   </footer>
 </div>
+<script src="shop-store.js"></script>
 <script>
+  function escHtml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function renderRevs(section, design){
+    var html = '紋リビジョン履歴<br>' + design.history.map(function(h, i){
+      if (i === 0) return '<b>rev.' + h.rev + '</b>（最新）' + h.date + '　' + escHtml(h.memo);
+      return 'rev.' + h.rev + '　' + h.date + '　' + escHtml(h.memo);
+    }).join('<br>');
+    section.querySelector('.revs').innerHTML = html;
+    var btn = section.querySelector('button.order');
+    if (btn) btn.dataset.rev = 'rev.' + design.rev;
+  }
+  document.querySelectorAll('section.sku').forEach(function(section){
+    var m = section.querySelector('h3').textContent.match(/SKU-00\d/);
+    if (!m) return;
+    var skuId = m[0];
+    ShopStore.getDesign(skuId).then(function(design){
+      if (design) renderRevs(section, design);
+    });
+    var saveBtn = section.querySelector('.save-rev');
+    if (saveBtn) saveBtn.addEventListener('click', function(){
+      var memo = section.querySelector('.revmemo').value.trim();
+      ShopStore.saveBoxRevision(skuId, memo).then(function(d){
+        if (!d) return;
+        renderRevs(section, d);
+        section.querySelector('.revmemo').value = '';
+        var done = section.querySelector('.rev-done');
+        done.style.display = 'block';
+        done.innerHTML = '新しいリビジョン <b>rev.' + d.rev + '</b> として保存しました。この内容が最新の版になります。';
+        done.scrollIntoView({behavior:'smooth', block:'center'});
+      });
+    });
+  });
   document.querySelectorAll('button.order').forEach(function(btn){
     btn.addEventListener('click', function(){
       var card = btn.parentElement;
       var cbox = card.querySelector('.confirm');
       var rbox = card.querySelector('.result:not(.confirm)');
+      var skuId = btn.dataset.sku.split(' ')[0];
+      var cat = ShopStore.CATALOG[skuId];
       rbox.style.display = 'none';
       cbox.style.display = 'block';
       cbox.innerHTML = '<b>AIが確認します</b><br>' +
         'そうね、<b>' + btn.dataset.sku + '</b>、いつもの <b>' + btn.dataset.rev + '</b> の内容ですね。<br>' +
+        (cat ? '金額は <b>¥' + cat.price.toLocaleString() + '</b>（税込・サンプル価格）です。<br>' : '') +
         '決済はクレジット（事前入金／掛け売り対応）で、発送先は登録済みのご住所へ。到着は3〜4日頃の見込みです。<br>' +
         'いきなり決済にはなりません。よければ確定してください。' +
         '<button class="go" style="width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#008E87;border:none;border-radius:10px;cursor:pointer;">はい、この内容で再発注します</button>' +
@@ -144,8 +186,16 @@
       cbox.querySelector('.go').addEventListener('click', function(){
         cbox.style.display = 'none';
         rbox.style.display = 'block';
-        rbox.innerHTML = '注文デモを受け付けました。<br><b>' + btn.dataset.sku + '</b> を <b>' + btn.dataset.rev + '</b> の内容で再発注、という流れです。<br>（サンプル表示のため、実際の発注・決済は行われません）';
-        rbox.scrollIntoView({behavior:'smooth', block:'center'});
+        rbox.innerHTML = '注文を送信しています…';
+        ShopStore.addOrder({ cust: 'CUST-0001', sku: btn.dataset.sku, skuId: skuId, rev: btn.dataset.rev, kind: '再発注（紋リビ）',
+          qty: cat ? cat.spec : '', pay: 'クレジット（事前入金）', amount: cat ? cat.price : 0, paid: false, status: 'new' }).then(function(order){
+          rbox.innerHTML = '注文を受け付けました。<br>注文番号：<b>' + order.id + '</b> ／ 金額：<b>¥' + order.amount.toLocaleString() + '</b>（税込・サンプル価格）<br>' +
+            '<b>' + btn.dataset.sku + '</b> を <b>' + btn.dataset.rev + '</b> の内容で再発注しました。注文は店側の管理画面に届いています。<br>（サンプルの仕組みのため、実際の発注・決済は行われません）';
+          rbox.scrollIntoView({behavior:'smooth', block:'center'});
+        }).catch(function(){
+          rbox.innerHTML = '注文の送信に失敗しました。通信状態を確認して、もう一度お試しください。';
+          rbox.scrollIntoView({behavior:'smooth', block:'center'});
+        });
       });
     });
   });

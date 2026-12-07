@@ -22,6 +22,7 @@
   .pill{ display:inline-block; font-weight:700; font-size:13px; border-radius:999px; padding:3px 12px; color:#fff; background:#9aa5ae; }
   .pill.paid{ background:var(--teal); }
   .pill.unpaid{ background:#c0504d; }
+  button.pill{ border:none; cursor:pointer; font-family:inherit; }
   .row{ display:flex; align-items:center; gap:10px; margin-top:12px; }
   .row label{ font-size:14px; font-weight:700; }
   select.status{ flex:1; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; }
@@ -45,6 +46,16 @@
     <p>入った注文の一覧です。注文ページから入った注文は、この画面の先頭に並びます。入金確認ポチと状態の変更は保存されます。見本の3件は下に残しています。</p>
   </header>
 
+  <div id="pinbox" style="display:none;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:16px;margin-bottom:16px;">
+    <b>管理PINを入力してください</b>
+    <p class="note" style="margin:6px 0 10px;">注文一覧は店側だけの情報のため、PINで保護しています。</p>
+    <div style="display:flex;gap:8px;">
+      <input type="password" id="pin-input" inputmode="numeric" placeholder="PIN" style="flex:1;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;">
+      <button id="pin-submit" style="padding:12px 18px;font-size:15px;font-weight:700;color:#fff;background:#1c2733;border:none;border-radius:10px;cursor:pointer;">開く</button>
+    </div>
+    <p class="note" id="pin-error" style="display:none;color:#c0504d;font-weight:700;">PINが違うか、通信に失敗しました。もう一度お試しください。</p>
+  </div>
+
   <div class="summary">
     <div class="cell"><span class="num" id="sum-new">0</span><span class="lbl">受付</span></div>
     <div class="cell"><span class="num" id="sum-print">0</span><span class="lbl">印刷中</span></div>
@@ -54,66 +65,71 @@
   <div id="orders"></div>
 
   <footer>
-    これは仕組みのサンプルです。表示されている注文はサンプルデータで、状態の変更はこのページの中だけの動きです。<br>
-    実運用では、注文データは Cloud Run 側で処理し、顧客データは Google ドライブで別管理します。公開側に顧客の中身は置きません。
+    これは仕組みのサンプルです。サーバー運用時は注文・状態・入金のデータがサーバーに保存され、別の端末からでも届きます（静的配信の表示ではこのブラウザに保存されます）。<br>
+    顧客データの実体は公開側には置かず、別管理します。
   </footer>
 </div>
+<script src="shop-store.js"></script>
 <script>
-  var ORDERS = [
-    { id:'ORD-0003', date:'2026-12-02', cust:'CUST-0001', sku:'SKU-001 家紋ヌルシール（あずま・金文字）', rev:'rev.3', kind:'再発注（紋リビ）', qty:'ミニ 24mm × 100枚', pay:'クレジット（事前入金）', paid:true, status:'print' },
-    { id:'ORD-0002', date:'2026-12-02', cust:'CUST-0001', sku:'SKU-003 家紋ヌル印影（朱）', rev:'rev.1', kind:'新規注文', qty:'印鑑 丸印 15mm × 1個', pay:'クレジット（事前入金）', paid:true, status:'ship' },
-    { id:'ORD-0001', date:'2026-12-01', cust:'CUST-0001', sku:'SKU-002 家紋ヌルシール（カラー・あずま）', rev:'rev.1', kind:'新規注文', qty:'標準 40mm × 50枚', pay:'掛け売り（法人）', paid:false, status:'new' }
-  ];
-  var KEY = 'seal_orders_v1';
-  var savedOrders = [];
-  try { savedOrders = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { savedOrders = []; }
-  ORDERS = savedOrders.concat(ORDERS);
-  function persist(){
-    try { localStorage.setItem(KEY, JSON.stringify(ORDERS.filter(function(o){ return o.real; }))); } catch(e) {}
-  }
   var STATUS = [ ['new','受付'], ['print','印刷中'], ['ship','発送済み'] ];
   var list = document.getElementById('orders');
-  function renderSummary(){
+  var pinbox = document.getElementById('pinbox');
+  var pinError = document.getElementById('pin-error');
+  function renderSummary(orders){
     var c = { new:0, print:0, ship:0 };
-    ORDERS.forEach(function(o){ c[o.status]++; });
+    orders.forEach(function(o){ c[o.status]++; });
     document.getElementById('sum-new').textContent = c.new;
     document.getElementById('sum-print').textContent = c.print;
     document.getElementById('sum-ship').textContent = c.ship;
   }
-  ORDERS.forEach(function(o){
-    var card = document.createElement('section');
-    card.className = 'order';
-    var opts = STATUS.map(function(s){
-      return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + s[1] + '</option>';
-    }).join('');
-    card.innerHTML =
-      '<h3>' + o.id + '　' + o.sku + '</h3>' +
-      '<div class="meta">' +
-      '注文日：' + o.date + ' ／ 顧客：<b>' + o.cust + '</b><br>' +
-      'リビジョン：<b>' + o.rev + '</b> ／ 種別：' + o.kind + '<br>' +
-      '数量：' + o.qty + '<br>' +
-      '決済：' + o.pay + '　<span class="pill ' + (o.paid ? 'paid">入金確認済み' : 'unpaid">入金待ち') + '</span>' +
-      (o.amount ? '<br>金額：<b>¥' + o.amount.toLocaleString() + '</b>（税込）' : '') +
-      (o.paid ? '' : '<div class="row"><button class="confirm-pay" style="flex:1;padding:12px;font-size:15px;font-weight:700;color:#fff;background:#008E87;border:none;border-radius:10px;cursor:pointer;">入金を確認した（ポチ）</button></div>') +
-      '</div>' +
-      '<div class="row"><label>状態</label><select class="status">' + opts + '</select></div>' +
-      '<div class="note">発送先・宛名は顧客ボックスの登録どおり（このページには表示しません）。</div>';
-    card.querySelector('select.status').addEventListener('change', function(ev){
-      o.status = ev.target.value;
-      persist();
-      renderSummary();
+  function showPin(error){
+    pinbox.style.display = 'block';
+    pinError.style.display = error ? 'block' : 'none';
+    list.innerHTML = '';
+    renderSummary([]);
+  }
+  function render(){
+    ShopStore.listOrders().then(function(orders){
+      pinbox.style.display = 'none';
+      list.innerHTML = '';
+      orders.forEach(function(o){
+        var card = document.createElement('section');
+        card.className = 'order';
+        var opts = STATUS.map(function(s){
+          return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + s[1] + '</option>';
+        }).join('');
+        card.innerHTML =
+          '<h3>' + o.id + '　' + o.sku + '</h3>' +
+          '<div class="meta">' +
+          '注文日：' + o.date + ' ／ 顧客：<b>' + o.cust + '</b><br>' +
+          'リビジョン：<b>' + o.rev + '</b> ／ 種別：' + o.kind + '<br>' +
+          '数量：' + o.qty + '<br>' +
+          '決済：' + o.pay + '　<button class="pill ' + (o.paid ? 'paid' : 'unpaid') + '" title="押すと入金状態が切り替わります">' + (o.paid ? '入金確認済み' : '入金待ち') + '</button>' +
+          (o.amount ? '<br>金額：<b>¥' + o.amount.toLocaleString() + '</b>（税込・サンプル価格）' : '') +
+          '</div>' +
+          '<div class="row"><label>状態</label><select class="status">' + opts + '</select></div>' +
+          '<div class="note">発送先・宛名は顧客ボックスの登録どおり（このページには表示しません）。入金ピルを押すと「入金待ち ⇔ 入金確認済み」が切り替わり、変更は保存されます。</div>';
+        card.querySelector('select.status').addEventListener('change', function(ev){
+          ShopStore.updateOrder(o.id, { status: ev.target.value }).then(render, render);
+        });
+        card.querySelector('.pill').addEventListener('click', function(){
+          ShopStore.updateOrder(o.id, { paid: !o.paid }).then(render, render);
+        });
+        list.appendChild(card);
+      });
+      renderSummary(orders);
+    }).catch(function(e){
+      if (e && e.status === 401) { ShopStore.setAdminPin(''); showPin(true); }
     });
-    var cp = card.querySelector('.confirm-pay');
-    if (cp) cp.addEventListener('click', function(){
-      o.paid = true;
-      persist();
-      var pill = card.querySelector('.pill');
-      pill.className = 'pill paid'; pill.textContent = '入金確認済み';
-      cp.remove();
-    });
-    list.appendChild(card);
+  }
+  document.getElementById('pin-submit').addEventListener('click', function(){
+    ShopStore.setAdminPin(document.getElementById('pin-input').value.trim());
+    render();
   });
-  renderSummary();
+  ShopStore.ready().then(function(mode){
+    if (mode === 'api' && !ShopStore.getAdminPin()) showPin(false);
+    else render();
+  });
 </script>
 </body>
 </html>

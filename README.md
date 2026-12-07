@@ -31,3 +31,5 @@
 - `order.html` — 新規注文ページ（AIが紋の候補を作る → 選ぶ → 注文の流れ）
 - `admin.html` — 店側の注文管理ページ（注文一覧・状態・入金確認の表示サンプル）
 - `box.json` — 存在表示用の索引（中身は含まない）
+- `shop-store.js` — 共有データ層（注文・ボックスの読み書き）。同じオリジンに API が応答する場合は API モード（サーバー保存）、無い場合（GitHub Pages 等）は localStorage モードに自動で落ちる。注文番号の発行・金額計算・リビジョン保存・入金/状態の保存までを担う
+- `app.py` — バックエンド（Flask + SQLite）。静的フロントと API を1サービスで配信する。mukoya の `/opt/seal-shop/` に配置し、systemd サービス `seal-shop`（ポート80）で運用。管理系 API は PIN 保護（初期値 1234、環境変数 `SEALSHOP_ADMIN_PIN` で変更可）。DB は `/opt/seal-shop/data.db`
